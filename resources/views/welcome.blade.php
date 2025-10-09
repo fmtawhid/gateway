@@ -31,8 +31,8 @@
                             if ($user) {
                                 if ($user->role === 'admin') {
                                     $dashboardRoute = route('admin.index'); // /admin
-                                } elseif ($user->role === 'marchant') {
-                                    $dashboardRoute = route('merchant.index'); // /marchant
+                                } elseif ($user->role === 'merchant') {
+                                    $dashboardRoute = route('merchant.index'); // /merchant
                                 }
                             }
                         @endphp

@@ -23,40 +23,70 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(Request $request): RedirectResponse
-    {
-        // Validate input
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
+    // public function store(Request $request): RedirectResponse
+    // {
+    //     // Validate input
+    //     $request->validate([
+    //         'email' => 'required|email',
+    //         'password' => 'required|string',
+    //     ]);
+
+    //     // Find user by email
+    //     $user = User::where('email', $request->email)->first();
+
+    //     // Check if user exists and password is correct
+    //     if (!$user || !Hash::check($request->password, $user->password)) {
+    //         return back()->withErrors([
+    //             'email' => 'The provided credentials do not match our records.',
+    //         ]);
+    //     }
+
+    //     // Log in the user
+    //     Auth::login($user);
+
+    //     // Regenerate session
+    //     $request->session()->regenerate();
+
+    //     // Role-based redirect
+    //     if ($user->role === 'admin') {
+    //         return redirect()->route('admin.index'); // admin panel route
+    //     } elseif ($user->role === 'merchant') {
+    //         return redirect()->route('merchant.index'); // merchant panel route
+    //     }
+
+    //     // Default fallback
+    //     return redirect('/');
+    // }
+    // AuthenticatedSessionController
+public function store(Request $request)
+{
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required|string',
+    ]);
+
+    $user = User::where('email', $request->email)->first();
+
+    if (!$user || !Hash::check($request->password, $user->password)) {
+        return back()->withErrors([
+            'email' => 'The provided credentials do not match our records.',
         ]);
-
-        // Find user by email
-        $user = User::where('email', $request->email)->first();
-
-        // Check if user exists and password is correct
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return back()->withErrors([
-                'email' => 'The provided credentials do not match our records.',
-            ]);
-        }
-
-        // Log in the user
-        Auth::login($user);
-
-        // Regenerate session
-        $request->session()->regenerate();
-
-        // Role-based redirect
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.index'); // admin panel route
-        } elseif ($user->role === 'marchant') {
-            return redirect()->route('marchant.index'); // marchant panel route
-        }
-
-        // Default fallback
-        return redirect('/');
     }
+
+    Auth::login($user);
+    $request->session()->regenerate();
+
+    // Role-based redirect
+    if ($user->role === 'admin') {
+        return redirect()->route('admin.index');
+    } elseif ($user->role === 'merchant') {
+        return redirect()->route('merchant.index');
+    }
+
+    Auth::logout();
+    return redirect('/login')->with('error', 'Unauthorized access.');
+}
+
 
     /**
      * Destroy an authenticated session.

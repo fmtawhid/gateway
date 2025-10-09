@@ -1,4 +1,4 @@
-@extends('marchant.layout.layout')
+@extends('merchant.layout.layout')
 
 @section('content')
 <div class="max-w-lg mx-auto mt-10">

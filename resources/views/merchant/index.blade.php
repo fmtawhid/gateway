@@ -1,4 +1,4 @@
-@extends('marchant.layout.layout')
+@extends('merchant.layout.layout')
 
 @section('content')
     <!-- Main Content Area -->

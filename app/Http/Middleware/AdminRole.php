@@ -11,7 +11,8 @@ class AdminRole
     public function handle(Request $request, Closure $next)
     {
         if (!Auth::check() || Auth::user()->role !== 'admin') {
-            abort(403, 'Unauthorized');
+            Auth::logout();
+            return redirect('/login')->with('error', 'You do not have access to this page.');
         }
 
         return $next($request);

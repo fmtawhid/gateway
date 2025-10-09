@@ -13,7 +13,7 @@ class MerchantsController extends Controller
     // ✅ Index / List
     public function index()
     {
-        $merchants = Merchant::all();
+        $merchants = Merchant::with('user')->get();
         return view('admin.merchants.index', compact('merchants'));
     }
 
@@ -53,8 +53,17 @@ class MerchantsController extends Controller
         if ($request->hasFile('nid_front')) $request->nid_front->move(public_path('uploads/merchants'), $nidFrontName);
         if ($request->hasFile('nid_back')) $request->nid_back->move(public_path('uploads/merchants'), $nidBackName);
 
-        // Create merchant
+        // Create user first
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => 'merchant',
+        ]);
+
+        // Create merchant with user_id
         $merchant = Merchant::create([
+            'user_id' => $user->id,
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
@@ -71,29 +80,21 @@ class MerchantsController extends Controller
             'logo' => $logoName,
         ]);
 
-        // Create user
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'marchant',
-        ]);
-
         return redirect()->route('admin.merchant.list')->with('success', 'Merchant and user created successfully.');
     }
 
     // ✅ Show edit form
     public function edit($id)
     {
-        $merchant = Merchant::findOrFail($id);
+        $merchant = Merchant::with('user')->findOrFail($id);
         return view('admin.merchants.edit', compact('merchant'));
     }
 
     // ✅ Update merchant and user
     public function update(Request $request, $id)
     {
-        $merchant = Merchant::findOrFail($id);
-        $user = User::where('email', $merchant->email)->first();
+        $merchant = Merchant::with('user')->findOrFail($id);
+        $user = $merchant->user;
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -167,8 +168,8 @@ class MerchantsController extends Controller
     // ✅ Delete merchant and user
     public function destroy($id)
     {
-        $merchant = Merchant::findOrFail($id);
-        $user = User::where('email', $merchant->email)->first();
+        $merchant = Merchant::with('user')->findOrFail($id);
+        $user = $merchant->user;
 
         // Delete files
         foreach (['logo','nid_front','nid_back'] as $file) {

@@ -17,6 +17,7 @@ class Merchant extends Authenticatable
      * Mass assignable attributes
      */
     protected $fillable = [
+        'user_id', // নতুন করে যোগ করো
         'name',
         'email',
         'phone',
@@ -47,4 +48,9 @@ class Merchant extends Authenticatable
         'verified' => 'boolean',
         'wallet_balance' => 'decimal:2',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
